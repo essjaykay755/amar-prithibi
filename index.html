@@ -72,10 +72,26 @@
         margin: 0 2px;
         font-weight: bold;
       }
+
+      #fps-counter {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        color: #0f0;
+        background: rgba(0, 0, 0, 0.5);
+        padding: 10px;
+        border-radius: 5px;
+        font-family: "Courier New", Courier, monospace;
+        font-weight: bold;
+        pointer-events: none;
+        z-index: 100;
+      }
     </style>
   </head>
   <body>
     <div id="crosshair"></div>
+
+    <div id="fps-counter">FPS: 0</div>
 
     <div id="ui-layer">
       <div>
@@ -152,6 +168,10 @@
       let canJump = false;
 
       let prevTime = performance.now();
+      let lastFpsTime = 0;
+      let frames = 0;
+      const fpsDiv = document.getElementById("fps-counter");
+
       const velocity = new THREE.Vector3();
       const direction = new THREE.Vector3();
 
@@ -432,6 +452,15 @@
         requestAnimationFrame(animate);
 
         const time = performance.now();
+
+        // FPS Counter Logic
+        frames++;
+        if (time - lastFpsTime >= 1000) {
+          fpsDiv.innerText = `FPS: ${frames}`;
+          frames = 0;
+          lastFpsTime = time;
+        }
+
         const delta = Math.min((time - prevTime) / 1000, 0.1); // Cap delta to prevent huge jumps on lag
         prevTime = time;
 
