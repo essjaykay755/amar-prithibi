@@ -1,587 +1,817 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>আমার পৃথিবী</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@700&display=swap"
-      rel="stylesheet"
-    />
-    <style>
-      body {
-        margin: 0;
-        overflow: hidden;
-        font-family: "Courier New", Courier, monospace;
-        background-color: #87ceeb;
-      }
 
-      #instructions {
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        background: rgba(0, 0, 0, 0.5);
-        color: white;
-        text-align: center;
-        cursor: pointer;
-        z-index: 10;
-      }
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>আমার পৃথিবী (Complete)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      font-family: 'Courier New', Courier, monospace;
+      background-color: #87CEEB;
+    }
 
-      #crosshair {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        width: 20px;
-        height: 20px;
-        background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20"><path d="M10 0v20M0 10h20" stroke="white" stroke-width="2"/></svg>');
-        transform: translate(-50%, -50%);
-        pointer-events: none;
-        z-index: 5;
-        mix-blend-mode: difference;
-      }
+    #instructions {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background: rgba(0, 0, 0, 0.5);
+      color: white;
+      text-align: center;
+      cursor: pointer;
+      z-index: 10;
+    }
 
-      #ui-layer {
-        position: absolute;
-        top: 10px;
-        left: 10px;
-        color: white;
-        background: rgba(0, 0, 0, 0.5);
-        padding: 15px;
-        border-radius: 5px;
-        pointer-events: none;
-      }
+    #crosshair {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 20px;
+      height: 20px;
+      background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20"><path d="M10 0v20M0 10h20" stroke="white" stroke-width="2"/></svg>');
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 5;
+      mix-blend-mode: difference;
+    }
 
-      /* Fixed: Added margin to separate lines preventing overlap */
-      #ui-layer div {
-        margin-bottom: 12px;
-      }
+    #ui-layer {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      color: white;
+      background: rgba(0, 0, 0, 0.5);
+      padding: 15px;
+      border-radius: 5px;
+      pointer-events: none;
+    }
 
-      .key {
-        border: 1px solid white;
-        padding: 4px 8px;
-        border-radius: 4px;
-        background: rgba(255, 255, 255, 0.1);
-        margin: 0 2px;
-        font-weight: bold;
-      }
+    #ui-layer div {
+      margin-bottom: 12px;
+    }
 
-      #fps-counter {
-        position: absolute;
-        top: 10px;
-        right: 10px;
-        color: #0f0;
-        background: rgba(0, 0, 0, 0.5);
-        padding: 10px;
-        border-radius: 5px;
-        font-family: "Courier New", Courier, monospace;
-        font-weight: bold;
-        pointer-events: none;
-        z-index: 100;
-      }
-    </style>
-  </head>
-  <body>
-    <div id="crosshair"></div>
+    .key {
+      border: 1px solid white;
+      padding: 4px 8px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.1);
+      margin: 0 2px;
+      font-weight: bold;
+    }
 
-    <div id="fps-counter">FPS: 0</div>
+    #fps-counter {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      color: #0f0;
+      background: rgba(0, 0, 0, 0.5);
+      padding: 10px;
+      border-radius: 5px;
+      font-family: 'Courier New', Courier, monospace;
+      font-weight: bold;
+      pointer-events: none;
+      z-index: 100;
+    }
 
-    <div id="ui-layer">
-      <div>
-        <span class="key">W</span><span class="key">A</span
-        ><span class="key">S</span><span class="key">D</span> to Move
-      </div>
-      <div><span class="key">SPACE</span> to Jump</div>
-      <div><span class="key">L-Click</span> Break Block</div>
-      <div><span class="key">R-Click</span> Place Block</div>
-      <div>
-        <span class="key">1</span>-<span class="key">4</span> Change Color
-      </div>
-      <div
-        style="
-          margin-top: 15px;
-          padding-top: 10px;
-          border-top: 1px solid rgba(255, 255, 255, 0.2);
-          font-size: 0.8em;
-          color: #ccc;
-        "
-      >
-        Made by Subhojit Karmakar
-      </div>
+    #status-msg {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: yellow;
+      font-weight: bold;
+      font-size: 1.2em;
+      text-shadow: 1px 1px 0 #000;
+      opacity: 0;
+      transition: opacity 0.5s;
+      pointer-events: none;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="crosshair"></div>
+  <div id="fps-counter">FPS: 0</div>
+  <div id="status-msg">Game Saved!</div>
+
+  <div id="ui-layer">
+    <div><span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span> to
+      Move</div>
+    <div><span class="key">SPACE</span> Jump/Up</div>
+    <div><span class="key">SHIFT</span> Down</div>
+    <div><span class="key">F</span> Toggle Fly Mode</div>
+    <div><span class="key">L-Click</span> Break Block</div>
+    <div><span class="key">R-Click</span> Place Block</div>
+    <div><span class="key">1</span>-<span class="key">7</span> Change Color</div>
+    <div><span class="key">K</span> Save World</div>
+    <div><span class="key">L</span> Reset World</div>
+    <div
+      style="margin-top: 15px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.2); font-size: 0.8em; color: #ccc;">
+      Made by Subhojit Karmakar
     </div>
-    <!-- Overlay Menu -->
-    <div id="instructions">
-      <h1 style="font-size: 3em; font-family: 'Noto Sans Bengali', sans-serif">
-        আমার পৃথিবী
-      </h1>
-      <p style="font-size: 1.5em">Click to Start</p>
-      <p>Look around with your mouse.</p>
-    </div>
+  </div>
 
-    <script type="importmap">
-      {
-        "imports": {
-          "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  <div id="instructions">
+    <h1 style="font-size: 3em; font-family: 'Noto Sans Bengali', sans-serif;">আমার পৃথিবী</h1>
+    <p style="font-size: 1.5em;">Click to Start</p>
+    <p>Look around with your mouse.</p>
+  </div>
+
+  <script type="importmap">
+        {
+            "imports": {
+                "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+            }
         }
-      }
     </script>
 
-    <script type="module">
-      import * as THREE from "three";
-      import { PointerLockControls } from "three/addons/controls/PointerLockControls.js";
+  <script type="module">
+    import * as THREE from 'three';
+    import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
+    import { ImprovedNoise } from 'three/addons/math/ImprovedNoise.js';
 
-      // --- Configuration ---
-      const BLOCK_SIZE = 5;
-      const WORLD_SIZE = 20;
+    // --- Configuration ---
+    const BLOCK_SIZE = 5;
+    const CHUNK_SIZE = 16;
+    const RENDER_DISTANCE = 4;
+    const MAX_INSTANCES = 100000; // Increased for leaves/water
+    const WATER_LEVEL = -2; // Y level for water surface
 
-      // Physics Config
-      const GRAVITY = 300.0; // Units/s^2
-      const JUMP_FORCE = 120.0;
-      const MOVE_SPEED = 400.0;
-      const FRICTION = 10.0;
+    // Physics Config
+    const GRAVITY = 300.0;
+    const JUMP_FORCE = 120.0;
+    const MOVE_SPEED = 400.0;
+    const FLY_SPEED = 600.0;
+    const FRICTION = 10.0;
+    const PLAYER_HEIGHT = 8;
+    const PLAYER_RADIUS = 1.5;
 
-      const PLAYER_HEIGHT = 8; // Camera is at top, feet are 8 units down (approx 1.6 blocks)
-      const PLAYER_RADIUS = 1.5; // Width of player collision box
+    // --- Globals ---
+    let camera, scene, renderer, controls;
+    const perlin = new ImprovedNoise();
 
-      // --- Globals ---
-      let camera, scene, renderer, controls;
-      let raycaster;
-      const objects = [];
+    const instancedMeshes = {};
+    const instanceCounts = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+    const voxelMap = new Map();
 
-      // Spatial HashMap for O(1) collision lookups
-      // Key: "x,y,z" (integers), Value: Mesh
-      const voxelMap = new Map();
+    // Reverse Lookup for O(1) removal
+    const idToKeyMap = { 0: {}, 1: {}, 2: {}, 3: {}, 4: {}, 5: {}, 6: {} };
 
-      // Inputs
-      let moveForward = false,
-        moveBackward = false,
-        moveLeft = false,
-        moveRight = false;
-      let canJump = false;
+    const activeChunks = new Set();
+    const chunkData = {};
 
-      let prevTime = performance.now();
-      let lastFpsTime = 0;
-      let frames = 0;
-      const fpsDiv = document.getElementById("fps-counter");
+    const dummy = new THREE.Object3D();
 
-      const velocity = new THREE.Vector3();
-      const direction = new THREE.Vector3();
+    // States
+    let moveForward = false, moveBackward = false, moveLeft = false, moveRight = false;
+    let moveUp = false, moveDown = false; // For flying
+    let canJump = false;
+    let isFlying = false; // Creative mode toggle
+    let isSwimming = false;
 
-      let currentMaterialIndex = 0;
-      let rollOverMesh;
+    let prevTime = performance.now();
+    let lastFpsTime = 0;
+    let frames = 0;
+    const fpsDiv = document.getElementById('fps-counter');
+    const statusDiv = document.getElementById('status-msg');
 
-      const materials = [
-        new THREE.MeshLambertMaterial({ color: 0x55ff55 }), // Grass
-        new THREE.MeshLambertMaterial({ color: 0x8b4513 }), // Dirt
-        new THREE.MeshLambertMaterial({ color: 0x808080 }), // Stone
-        new THREE.MeshLambertMaterial({ color: 0xa0522d }), // Wood
-      ];
-      const boxGeometry = new THREE.BoxGeometry(
-        BLOCK_SIZE,
-        BLOCK_SIZE,
-        BLOCK_SIZE
-      );
+    const velocity = new THREE.Vector3();
+    const direction = new THREE.Vector3();
 
-      init();
-      animate();
+    let currentMaterialIndex = 0;
+    let rollOverMesh;
 
-      function init() {
-        scene = new THREE.Scene();
-        scene.background = new THREE.Color(0x87ceeb);
-        scene.fog = new THREE.Fog(0x87ceeb, 10, 750);
+    let worldSeed1 = Math.random() * 1000;
+    let worldSeed2 = Math.random() * 1000;
 
-        // Camera setup
-        camera = new THREE.PerspectiveCamera(
-          75,
-          window.innerWidth / window.innerHeight,
-          1,
-          1000
-        );
-        camera.position.set(0, 30, 0); // Start in the air
+    function createBlockTexture(colorHex, type = 'solid') {
+      const canvas = document.createElement('canvas');
+      canvas.width = 64;
+      canvas.height = 64;
+      const ctx = canvas.getContext('2d');
 
-        // Lighting
-        const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
-        scene.add(ambientLight);
-        const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
-        dirLight.position.set(100, 200, 100);
-        scene.add(dirLight);
+      // Base Color
+      ctx.fillStyle = '#' + new THREE.Color(colorHex).getHexString();
+      ctx.fillRect(0, 0, 64, 64);
 
-        // Controls
-        controls = new PointerLockControls(camera, document.body);
-        const instructions = document.getElementById("instructions");
-
-        instructions.addEventListener("click", () => controls.lock());
-        controls.addEventListener(
-          "lock",
-          () => (instructions.style.display = "none")
-        );
-        controls.addEventListener(
-          "unlock",
-          () => (instructions.style.display = "flex")
-        );
-
-        scene.add(controls.getObject());
-
-        // Inputs
-        const onKeyDown = (event) => {
-          switch (event.code) {
-            case "ArrowUp":
-            case "KeyW":
-              moveForward = true;
-              break;
-            case "ArrowLeft":
-            case "KeyA":
-              moveLeft = true;
-              break;
-            case "ArrowDown":
-            case "KeyS":
-              moveBackward = true;
-              break;
-            case "ArrowRight":
-            case "KeyD":
-              moveRight = true;
-              break;
-            case "Space":
-              if (canJump) {
-                velocity.y = JUMP_FORCE;
-                canJump = false;
-              }
-              break;
-            case "Digit1":
-              currentMaterialIndex = 0;
-              break;
-            case "Digit2":
-              currentMaterialIndex = 1;
-              break;
-            case "Digit3":
-              currentMaterialIndex = 2;
-              break;
-            case "Digit4":
-              currentMaterialIndex = 3;
-              break;
-          }
-        };
-
-        const onKeyUp = (event) => {
-          switch (event.code) {
-            case "ArrowUp":
-            case "KeyW":
-              moveForward = false;
-              break;
-            case "ArrowLeft":
-            case "KeyA":
-              moveLeft = false;
-              break;
-            case "ArrowDown":
-            case "KeyS":
-              moveBackward = false;
-              break;
-            case "ArrowRight":
-            case "KeyD":
-              moveRight = false;
-              break;
-          }
-        };
-
-        document.addEventListener("keydown", onKeyDown);
-        document.addEventListener("keyup", onKeyUp);
-        document.addEventListener("mousedown", onMouseClick);
-
-        // Interaction
-        raycaster = new THREE.Raycaster(
-          new THREE.Vector3(),
-          new THREE.Vector3(0, -1, 0),
-          0,
-          100
-        );
-
-        // Ghost Object
-        const rollOverGeo = new THREE.BoxGeometry(
-          BLOCK_SIZE + 0.2,
-          BLOCK_SIZE + 0.2,
-          BLOCK_SIZE + 0.2
-        );
-        const rollOverMat = new THREE.MeshBasicMaterial({
-          color: 0x000000,
-          opacity: 0.5,
-          transparent: true,
-          wireframe: true,
-        });
-        rollOverMesh = new THREE.Mesh(rollOverGeo, rollOverMat);
-        scene.add(rollOverMesh);
-
-        generateWorld();
-
-        renderer = new THREE.WebGLRenderer({ antialias: true });
-        renderer.setPixelRatio(window.devicePixelRatio);
-        renderer.setSize(window.innerWidth, window.innerHeight);
-        document.body.appendChild(renderer.domElement);
-
-        window.addEventListener("resize", onWindowResize);
+      if (type === 'solid') {
+        ctx.fillStyle = 'rgba(255,255,255,0.1)';
+        ctx.fillRect(2, 2, 60, 60);
+        ctx.strokeStyle = 'rgba(0,0,0,0.2)';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(0, 0, 64, 64);
+      } else if (type === 'leaves') {
+        // Noisy texture
+        for (let i = 0; i < 40; i++) {
+          ctx.fillStyle = `rgba(0,0,0,${Math.random() * 0.2})`;
+          ctx.fillRect(Math.random() * 60, Math.random() * 60, 4, 4);
+        }
+      } else if (type === 'fluid') {
+        // Wavy lines
+        ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, 16); ctx.bezierCurveTo(20, 0, 40, 32, 64, 16);
+        ctx.moveTo(0, 48); ctx.bezierCurveTo(20, 32, 40, 64, 64, 48);
+        ctx.stroke();
       }
 
-      function generateWorld() {
-        for (let x = -WORLD_SIZE; x < WORLD_SIZE; x++) {
-          for (let z = -WORLD_SIZE; z < WORLD_SIZE; z++) {
-            const yHeight = Math.floor(
-              Math.sin(x * 0.2) * 2 + Math.cos(z * 0.2) * 2
-            );
-            createBlock(
-              x * BLOCK_SIZE,
-              yHeight * BLOCK_SIZE,
-              z * BLOCK_SIZE,
-              0
-            );
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.magFilter = THREE.NearestFilter;
+      return texture;
+    }
 
-            // Fill underneath so we can't see under the world
-            if (
-              x === -WORLD_SIZE ||
-              x === WORLD_SIZE - 1 ||
-              z === -WORLD_SIZE ||
-              z === WORLD_SIZE - 1
-            ) {
-              createBlock(
-                x * BLOCK_SIZE,
-                (yHeight - 1) * BLOCK_SIZE,
-                z * BLOCK_SIZE,
-                1
-              );
+    const materials = [
+      new THREE.MeshLambertMaterial({ map: createBlockTexture(0x55ff55) }), // 0: Grass
+      new THREE.MeshLambertMaterial({ map: createBlockTexture(0x8B4513) }), // 1: Dirt
+      new THREE.MeshLambertMaterial({ map: createBlockTexture(0x808080) }), // 2: Stone
+      new THREE.MeshLambertMaterial({ map: createBlockTexture(0xA0522D) }), // 3: Wood
+      new THREE.MeshLambertMaterial({ map: createBlockTexture(0x228B22, 'leaves') }), // 4: Leaves
+      new THREE.MeshLambertMaterial({ map: createBlockTexture(0x4444ff, 'fluid'), transparent: true, opacity: 0.6 }), // 5: Water
+      new THREE.MeshLambertMaterial({ map: createBlockTexture(0xff4400, 'fluid'), emissive: 0xff4400, emissiveIntensity: 0.5 })  // 6: Lava
+    ];
+
+    const boxGeometry = new THREE.BoxGeometry(BLOCK_SIZE, BLOCK_SIZE, BLOCK_SIZE);
+
+    init();
+    animate();
+
+    function init() {
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x87CEEB);
+      scene.fog = new THREE.Fog(0x87CEEB, 10, (RENDER_DISTANCE * CHUNK_SIZE * BLOCK_SIZE) - 50);
+
+      camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 1, 1000);
+      camera.position.set(0, 50, 0);
+
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+      scene.add(ambientLight);
+      const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+      dirLight.position.set(100, 200, 100);
+      scene.add(dirLight);
+
+      controls = new PointerLockControls(camera, document.body);
+      const instructions = document.getElementById('instructions');
+
+      instructions.addEventListener('click', () => controls.lock());
+      controls.addEventListener('lock', () => instructions.style.display = 'none');
+      controls.addEventListener('unlock', () => instructions.style.display = 'flex');
+
+      scene.add(controls.getObject());
+
+      materials.forEach((mat, index) => {
+        const mesh = new THREE.InstancedMesh(boxGeometry, mat, MAX_INSTANCES);
+        mesh.count = 0;
+        mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        scene.add(mesh);
+        instancedMeshes[index] = mesh;
+      });
+
+      const onKeyDown = (event) => {
+        switch (event.code) {
+          case 'ArrowUp': case 'KeyW': moveForward = true; break;
+          case 'ArrowLeft': case 'KeyA': moveLeft = true; break;
+          case 'ArrowDown': case 'KeyS': moveBackward = true; break;
+          case 'ArrowRight': case 'KeyD': moveRight = true; break;
+          case 'Space':
+            if (isFlying || isSwimming) { moveUp = true; }
+            else if (canJump) { velocity.y = JUMP_FORCE; canJump = false; }
+            break;
+          case 'ShiftLeft': case 'ShiftRight': moveDown = true; break;
+          case 'Digit1': currentMaterialIndex = 0; break;
+          case 'Digit2': currentMaterialIndex = 1; break;
+          case 'Digit3': currentMaterialIndex = 2; break;
+          case 'Digit4': currentMaterialIndex = 3; break;
+          case 'Digit5': currentMaterialIndex = 4; break;
+          case 'Digit6': currentMaterialIndex = 5; break;
+          case 'Digit7': currentMaterialIndex = 6; break;
+          case 'KeyK': saveWorld(); break;
+          case 'KeyL': resetWorld(); break;
+          case 'KeyF':
+            isFlying = !isFlying;
+            showStatus(isFlying ? "Fly Mode: ON" : "Fly Mode: OFF");
+            velocity.y = 0; // Reset momentum
+            break;
+        }
+      };
+
+      const onKeyUp = (event) => {
+        switch (event.code) {
+          case 'ArrowUp': case 'KeyW': moveForward = false; break;
+          case 'ArrowLeft': case 'KeyA': moveLeft = false; break;
+          case 'ArrowDown': case 'KeyS': moveBackward = false; break;
+          case 'ArrowRight': case 'KeyD': moveRight = false; break;
+          case 'Space': moveUp = false; break;
+          case 'ShiftLeft': case 'ShiftRight': moveDown = false; break;
+        }
+      };
+
+      document.addEventListener('keydown', onKeyDown);
+      document.addEventListener('keyup', onKeyUp);
+      document.addEventListener('mousedown', onMouseClick);
+
+      const rollOverGeo = new THREE.BoxGeometry(BLOCK_SIZE + 0.2, BLOCK_SIZE + 0.2, BLOCK_SIZE + 0.2);
+      const rollOverMat = new THREE.MeshBasicMaterial({ color: 0x000000, opacity: 0.5, transparent: true, wireframe: true });
+      rollOverMesh = new THREE.Mesh(rollOverGeo, rollOverMat);
+      scene.add(rollOverMesh);
+
+      renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance" });
+      renderer.setPixelRatio(1);
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      document.body.appendChild(renderer.domElement);
+
+      window.addEventListener('resize', onWindowResize);
+      updateChunks();
+    }
+
+    // --- FAST Voxel Traversal ---
+    function getVoxelIntersection(rayStart, rayDir, maxDist) {
+      let t = 0.0;
+      let ix = Math.floor(rayStart.x / BLOCK_SIZE);
+      let iy = Math.floor(rayStart.y / BLOCK_SIZE);
+      let iz = Math.floor(rayStart.z / BLOCK_SIZE);
+
+      const stepX = Math.sign(rayDir.x);
+      const stepY = Math.sign(rayDir.y);
+      const stepZ = Math.sign(rayDir.z);
+
+      // FIX: Handle division by zero (Infinity is fine, NaN is bad)
+      const tDeltaX = (rayDir.x !== 0) ? Math.abs(BLOCK_SIZE / rayDir.x) : Infinity;
+      const tDeltaY = (rayDir.y !== 0) ? Math.abs(BLOCK_SIZE / rayDir.y) : Infinity;
+      const tDeltaZ = (rayDir.z !== 0) ? Math.abs(BLOCK_SIZE / rayDir.z) : Infinity;
+
+      let xBound = (stepX > 0) ? (ix + 1) * BLOCK_SIZE : ix * BLOCK_SIZE;
+      let yBound = (stepY > 0) ? (iy + 1) * BLOCK_SIZE : iy * BLOCK_SIZE;
+      let zBound = (stepZ > 0) ? (iz + 1) * BLOCK_SIZE : iz * BLOCK_SIZE;
+
+      // FIX: Avoid (0/0) NaN if ray starts exactly on boundary and dir is 0
+      let tMaxX = (rayDir.x !== 0) ? (xBound - rayStart.x) / rayDir.x : Infinity;
+      let tMaxY = (rayDir.y !== 0) ? (yBound - rayStart.y) / rayDir.y : Infinity;
+      let tMaxZ = (rayDir.z !== 0) ? (zBound - rayStart.z) / rayDir.z : Infinity;
+
+      if (Number.isNaN(tMaxX)) tMaxX = Infinity;
+      if (Number.isNaN(tMaxY)) tMaxY = Infinity;
+      if (Number.isNaN(tMaxZ)) tMaxZ = Infinity;
+
+      // Catch negative tMax caused by precision errors
+      if (tMaxX < 0) tMaxX = Infinity;
+      if (tMaxY < 0) tMaxY = Infinity;
+      if (tMaxZ < 0) tMaxZ = Infinity;
+
+      let normal = new THREE.Vector3();
+
+      while (t < maxDist) {
+        const key = `${ix * BLOCK_SIZE},${iy * BLOCK_SIZE},${iz * BLOCK_SIZE}`;
+        const block = voxelMap.get(key);
+        // Hit solids. Liquids (5) and Lava (6) are ignored for raycast building
+        // UNLESS we want to replace them. For simplicity, let's say we ignore liquids for building rays.
+        if (block && block.mat !== 5 && block.mat !== 6) {
+          return {
+            position: new THREE.Vector3(ix * BLOCK_SIZE, iy * BLOCK_SIZE, iz * BLOCK_SIZE),
+            normal: normal,
+            key: key
+          };
+        }
+
+        if (tMaxX < tMaxY) {
+          if (tMaxX < tMaxZ) {
+            t = tMaxX; tMaxX += tDeltaX; ix += stepX; normal.set(-stepX, 0, 0);
+          } else {
+            t = tMaxZ; tMaxZ += tDeltaZ; iz += stepZ; normal.set(0, 0, -stepZ);
+          }
+        } else {
+          if (tMaxY < tMaxZ) {
+            t = tMaxY; tMaxY += tDeltaY; iy += stepY; normal.set(0, -stepY, 0);
+          } else {
+            t = tMaxZ; tMaxZ += tDeltaZ; iz += stepZ; normal.set(0, 0, -stepZ);
+          }
+        }
+      }
+      return null;
+    }
+
+    // --- INSTANCED MESH ---
+
+    function createBlock(x, y, z, matIndex, chunkKey = null) {
+      const key = `${x},${y},${z}`;
+      // If block exists, we generally skip, but we might want to overwrite water with blocks
+      if (voxelMap.has(key)) return;
+
+      const mesh = instancedMeshes[matIndex];
+      const count = instanceCounts[matIndex];
+      if (count >= MAX_INSTANCES) return;
+
+      dummy.position.set(x, y, z);
+      dummy.updateMatrix();
+      mesh.setMatrixAt(count, dummy.matrix);
+
+      mesh.count = count + 1;
+      instanceCounts[matIndex] = count + 1;
+      mesh.instanceMatrix.needsUpdate = true;
+
+      voxelMap.set(key, { mat: matIndex, id: count });
+      idToKeyMap[matIndex][count] = key;
+
+      if (chunkKey) {
+        if (!chunkData[chunkKey]) chunkData[chunkKey] = [];
+        chunkData[chunkKey].push(key);
+      }
+    }
+
+    function removeBlock(x, y, z) {
+      const key = `${x},${y},${z}`;
+      const data = voxelMap.get(key);
+      if (!data) return;
+
+      const mesh = instancedMeshes[data.mat];
+      const deleteIndex = data.id;
+      const lastIndex = instanceCounts[data.mat] - 1;
+
+      const lastMatrix = new THREE.Matrix4();
+      mesh.getMatrixAt(lastIndex, lastMatrix);
+      mesh.setMatrixAt(deleteIndex, lastMatrix);
+
+      const movedKey = idToKeyMap[data.mat][lastIndex];
+      if (movedKey) {
+        voxelMap.set(movedKey, { mat: data.mat, id: deleteIndex });
+        idToKeyMap[data.mat][deleteIndex] = movedKey;
+      }
+
+      delete idToKeyMap[data.mat][lastIndex];
+      voxelMap.delete(key);
+
+      mesh.count = lastIndex;
+      instanceCounts[data.mat] = lastIndex;
+      mesh.instanceMatrix.needsUpdate = true;
+    }
+
+    // --- CHUNKS & GENERATION ---
+
+    function getChunkKey(x, z) {
+      const cx = Math.floor(x / (BLOCK_SIZE * CHUNK_SIZE));
+      const cz = Math.floor(z / (BLOCK_SIZE * CHUNK_SIZE));
+      return `${cx},${cz}`;
+    }
+
+    function updateChunks() {
+      const px = controls.getObject().position.x;
+      const pz = controls.getObject().position.z;
+      const curCx = Math.floor(px / (BLOCK_SIZE * CHUNK_SIZE));
+      const curCz = Math.floor(pz / (BLOCK_SIZE * CHUNK_SIZE));
+
+      const visibleChunks = new Set();
+      for (let x = -RENDER_DISTANCE; x <= RENDER_DISTANCE; x++) {
+        for (let z = -RENDER_DISTANCE; z <= RENDER_DISTANCE; z++) {
+          visibleChunks.add(`${curCx + x},${curCz + z}`);
+        }
+      }
+
+      for (const key of activeChunks) {
+        if (!visibleChunks.has(key)) unloadChunk(key);
+      }
+      for (const key of visibleChunks) {
+        if (!activeChunks.has(key)) {
+          const [cx, cz] = key.split(',').map(Number);
+          generateChunk(cx, cz);
+        }
+      }
+    }
+
+    function generateTree(x, y, z, chunkKey) {
+      // Simple Oak
+      const height = 4 + Math.floor(Math.random() * 2);
+      // Trunk
+      for (let i = 0; i < height; i++) {
+        createBlock(x, y + i * BLOCK_SIZE, z, 3, chunkKey); // Wood
+      }
+      // Leaves
+      const topY = y + (height - 1) * BLOCK_SIZE;
+      for (let lx = -2; lx <= 2; lx++) {
+        for (let ly = -1; ly <= 2; ly++) {
+          for (let lz = -2; lz <= 2; lz++) {
+            // Rough sphere
+            if (Math.abs(lx) + Math.abs(ly) + Math.abs(lz) <= 3) {
+              const leafX = x + lx * BLOCK_SIZE;
+              const leafY = topY + ly * BLOCK_SIZE;
+              const leafZ = z + lz * BLOCK_SIZE;
+              // Check collision with trunk (pos is already wood)
+              if (lx === 0 && lz === 0 && ly < 1) continue;
+              createBlock(leafX, leafY, leafZ, 4, chunkKey);
             }
           }
         }
       }
+    }
 
-      function createBlock(x, y, z, matIndex) {
-        // Check if block already exists
-        const key = `${x},${y},${z}`;
-        if (voxelMap.has(key)) return;
+    function generateChunk(cx, cz) {
+      const chunkKey = `${cx},${cz}`;
+      activeChunks.add(chunkKey);
 
-        const voxel = new THREE.Mesh(boxGeometry, materials[matIndex]);
-        voxel.position.set(x, y, z);
+      const startX = cx * CHUNK_SIZE;
+      const startZ = cz * CHUNK_SIZE;
 
-        const edges = new THREE.EdgesGeometry(boxGeometry);
-        const line = new THREE.LineSegments(
-          edges,
-          new THREE.LineBasicMaterial({
-            color: 0x000000,
-            linewidth: 1,
-            opacity: 0.2,
-            transparent: true,
-          })
-        );
-        voxel.add(line);
+      for (let x = 0; x < CHUNK_SIZE; x++) {
+        for (let z = 0; z < CHUNK_SIZE; z++) {
+          const worldX = startX + x;
+          const worldZ = startZ + z;
 
-        scene.add(voxel);
-        objects.push(voxel);
-        voxelMap.set(key, voxel);
-      }
+          let n = perlin.noise((worldX * 0.05) + worldSeed1, (worldZ * 0.05) + worldSeed1, 0) * 12;
+          n += perlin.noise((worldX * 0.15) + worldSeed2, (worldZ * 0.15) + worldSeed2, 0) * 4;
+          const yHeight = Math.floor(n);
 
-      function onMouseClick(event) {
-        if (!controls.isLocked) return;
+          let matIndex = 0; // Grass
 
-        raycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
-        const intersects = raycaster.intersectObjects(objects, false);
+          // Water/Sand Logic
+          if (yHeight < WATER_LEVEL) {
+            // Underwater floor = Dirt/Sand
+            matIndex = 1;
 
-        if (intersects.length > 0) {
-          const intersect = intersects[0];
-          const obj = intersect.object;
-
-          if (event.button === 0) {
-            // Destroy
-            scene.remove(obj);
-            objects.splice(objects.indexOf(obj), 1);
-
-            // Remove from spatial map
-            const p = obj.position;
-            voxelMap.delete(`${p.x},${p.y},${p.z}`);
-          } else if (event.button === 2) {
-            // Build
-            const p = new THREE.Vector3().copy(intersect.object.position);
-            p.add(intersect.face.normal.multiplyScalar(BLOCK_SIZE));
-
-            // Check if we are placing a block inside the player
-            const playerPos = controls.getObject().position;
-            const dist = p.distanceTo(playerPos);
-            if (dist < BLOCK_SIZE) return; // Prevent getting stuck
-
-            createBlock(p.x, p.y, p.z, currentMaterialIndex);
-          }
-        }
-      }
-
-      // --- Physics System ---
-
-      // Returns true if the specified Box3 intersects any solid block
-      function checkCollision(playerBox) {
-        // We only need to check blocks around the player box
-        // Calculate grid range to check
-        const minX = Math.floor(playerBox.min.x / BLOCK_SIZE) * BLOCK_SIZE;
-        const maxX = Math.floor(playerBox.max.x / BLOCK_SIZE) * BLOCK_SIZE;
-        const minY = Math.floor(playerBox.min.y / BLOCK_SIZE) * BLOCK_SIZE;
-        const maxY = Math.floor(playerBox.max.y / BLOCK_SIZE) * BLOCK_SIZE;
-        const minZ = Math.floor(playerBox.min.z / BLOCK_SIZE) * BLOCK_SIZE;
-        const maxZ = Math.floor(playerBox.max.z / BLOCK_SIZE) * BLOCK_SIZE;
-
-        for (let x = minX; x <= maxX; x += BLOCK_SIZE) {
-          for (let y = minY; y <= maxY; y += BLOCK_SIZE) {
-            for (let z = minZ; z <= maxZ; z += BLOCK_SIZE) {
-              if (voxelMap.has(`${x},${y},${z}`)) {
-                return true; // Collision detected
-              }
+            // Fill Water above
+            for (let w = yHeight + 1; w <= WATER_LEVEL; w++) {
+              createBlock(worldX * BLOCK_SIZE, w * BLOCK_SIZE, worldZ * BLOCK_SIZE, 5, chunkKey);
             }
+          } else if (yHeight === WATER_LEVEL) {
+            matIndex = 1; // Sand/Dirt edge
+          } else if (yHeight > 6) {
+            matIndex = 2; // Stone
+          }
+
+          const wx = worldX * BLOCK_SIZE;
+          const wy = yHeight * BLOCK_SIZE;
+          const wz = worldZ * BLOCK_SIZE;
+
+          createBlock(wx, wy, wz, matIndex, chunkKey);
+
+          // Bedrock
+          createBlock(wx, wy - BLOCK_SIZE, wz, 1, chunkKey);
+
+          // Trees: Random chance on Grass (0) above water
+          if (matIndex === 0 && Math.random() < 0.02) {
+            generateTree(wx, wy + BLOCK_SIZE, wz, chunkKey);
           }
         }
-        return false;
       }
+    }
 
-      function onWindowResize() {
-        camera.aspect = window.innerWidth / window.innerHeight;
-        camera.updateProjectionMatrix();
-        renderer.setSize(window.innerWidth, window.innerHeight);
+    function unloadChunk(chunkKey) {
+      activeChunks.delete(chunkKey);
+      const blocks = chunkData[chunkKey];
+      if (!blocks) return;
+      for (const key of blocks) {
+        const parts = key.split(',').map(Number);
+        removeBlock(parts[0], parts[1], parts[2]);
       }
+      delete chunkData[chunkKey];
+    }
 
-      function animate() {
-        requestAnimationFrame(animate);
+    // --- SAVE / LOAD ---
+    function showStatus(text) {
+      statusDiv.innerText = text;
+      statusDiv.style.opacity = 1;
+      setTimeout(() => { statusDiv.style.opacity = 0; }, 2000);
+    }
 
-        const time = performance.now();
+    function saveWorld() {
+      const data = [];
+      for (const [key, val] of voxelMap.entries()) {
+        const [x, y, z] = key.split(',').map(Number);
+        data.push({ x, y, z, m: val.mat });
+      }
+      try {
+        localStorage.setItem('voxelWorldData', JSON.stringify(data));
+        showStatus("Visible World Saved!");
+      } catch (e) { showStatus("Save Failed"); }
+    }
 
-        // FPS Counter Logic
-        frames++;
-        if (time - lastFpsTime >= 1000) {
-          fpsDiv.innerText = `FPS: ${frames}`;
-          frames = 0;
-          lastFpsTime = time;
+    function resetWorld() {
+      localStorage.removeItem('voxelWorldData');
+      voxelMap.clear(); activeChunks.clear();
+      Object.keys(instancedMeshes).forEach(k => {
+        instancedMeshes[k].count = 0; instanceCounts[k] = 0; idToKeyMap[k] = {};
+      });
+      for (let key in chunkData) delete chunkData[key];
+      worldSeed1 = Math.random() * 1000;
+      worldSeed2 = Math.random() * 1000;
+      updateChunks();
+      showStatus("World Reset!");
+    }
+
+    function onMouseClick(event) {
+      if (!controls.isLocked) return;
+      const dir = new THREE.Vector3();
+      camera.getWorldDirection(dir);
+      const hit = getVoxelIntersection(camera.position, dir, 80);
+
+      if (hit) {
+        if (event.button === 0) { // Destroy
+          removeBlock(hit.position.x, hit.position.y, hit.position.z);
         }
+        else if (event.button === 2) { // Build
+          const p = new THREE.Vector3().copy(hit.position);
+          p.add(hit.normal.multiplyScalar(BLOCK_SIZE));
+          const playerPos = controls.getObject().position;
+          // In fly mode, strict collision check is less important
+          if (!isFlying && p.distanceTo(playerPos) < BLOCK_SIZE) return;
 
-        const delta = Math.min((time - prevTime) / 1000, 0.1); // Cap delta to prevent huge jumps on lag
-        prevTime = time;
+          const ck = getChunkKey(p.x, p.z);
+          createBlock(p.x, p.y, p.z, currentMaterialIndex, ck);
+        }
+      }
+    }
 
-        if (controls.isLocked) {
-          // 1. Apply Friction and Gravity to Velocity
-          velocity.x -= velocity.x * FRICTION * delta;
-          velocity.z -= velocity.z * FRICTION * delta;
-          velocity.y -= GRAVITY * delta;
+    // --- Physics ---
+    function checkCollision(playerBox) {
+      // Standard solid collision check
+      if (isFlying) return false; // No collision in creative
 
-          // 2. Calculate Input Vector
+      const minX = Math.floor((playerBox.min.x) / BLOCK_SIZE) * BLOCK_SIZE;
+      const maxX = Math.floor((playerBox.max.x) / BLOCK_SIZE) * BLOCK_SIZE;
+      const minY = Math.floor((playerBox.min.y) / BLOCK_SIZE) * BLOCK_SIZE;
+      const maxY = Math.floor((playerBox.max.y) / BLOCK_SIZE) * BLOCK_SIZE;
+      const minZ = Math.floor((playerBox.min.z) / BLOCK_SIZE) * BLOCK_SIZE;
+      const maxZ = Math.floor((playerBox.max.z) / BLOCK_SIZE) * BLOCK_SIZE;
+
+      for (let x = minX; x <= maxX; x += BLOCK_SIZE) {
+        for (let y = minY; y <= maxY; y += BLOCK_SIZE) {
+          for (let z = minZ; z <= maxZ; z += BLOCK_SIZE) {
+            const key = `${x},${y},${z}`;
+            const block = voxelMap.get(key);
+            // 5 is water, 6 is lava. They are not solid for movement.
+            if (block && block.mat !== 5 && block.mat !== 6) return true;
+          }
+        }
+      }
+      return false;
+    }
+
+    function checkLiquid(playerBox) {
+      // Check if player is inside liquid
+      const x = Math.floor((playerBox.min.x + PLAYER_RADIUS) / BLOCK_SIZE) * BLOCK_SIZE;
+      const y = Math.floor((playerBox.min.y + PLAYER_HEIGHT * 0.5) / BLOCK_SIZE) * BLOCK_SIZE; // Chest height
+      const z = Math.floor((playerBox.min.z + PLAYER_RADIUS) / BLOCK_SIZE) * BLOCK_SIZE;
+
+      const block = voxelMap.get(`${x},${y},${z}`);
+      if (block && (block.mat === 5 || block.mat === 6)) return true;
+      return false;
+    }
+
+    function onWindowResize() {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+
+    let chunkUpdateCounter = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      const time = performance.now();
+      frames++;
+      if (time - lastFpsTime >= 1000) {
+        fpsDiv.innerText = `FPS: ${frames}`; frames = 0; lastFpsTime = time;
+      }
+
+      const delta = Math.min((time - prevTime) / 1000, 0.1);
+      prevTime = time;
+
+      if (controls.isLocked) {
+        chunkUpdateCounter++;
+        if (chunkUpdateCounter > 10) { updateChunks(); chunkUpdateCounter = 0; }
+
+        const camObj = controls.getObject();
+
+        // Get bounds
+        const getPlayerBox = (pos) => {
+          const box = new THREE.Box3();
+          box.min.set(pos.x - PLAYER_RADIUS, pos.y - PLAYER_HEIGHT, pos.z - PLAYER_RADIUS);
+          box.max.set(pos.x + PLAYER_RADIUS, pos.y + 1, pos.z + PLAYER_RADIUS);
+          return box;
+        };
+
+        const wasSwimming = isSwimming;
+        isSwimming = checkLiquid(getPlayerBox(camObj.position));
+
+        if (isFlying) {
+          // --- FLYING PHYSICS ---
+          velocity.x -= velocity.x * 5.0 * delta;
+          velocity.z -= velocity.z * 5.0 * delta;
+          velocity.y -= velocity.y * 5.0 * delta; // Vertical Drag
+
+          direction.z = Number(moveForward) - Number(moveBackward);
+          direction.x = Number(moveRight) - Number(moveLeft);
+          direction.y = Number(moveUp) - Number(moveDown);
+          direction.normalize();
+
+          if (moveForward || moveBackward) velocity.z -= direction.z * FLY_SPEED * delta;
+          if (moveLeft || moveRight) velocity.x -= direction.x * FLY_SPEED * delta;
+          if (moveUp || moveDown) velocity.y += direction.y * FLY_SPEED * delta;
+
+          // FIX: Robust direction calculation preventing singularities
+          const sideDir = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
+          const fwdDir = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
+
+          // Flatten for WASD movement relative to horizon
+          sideDir.y = 0;
+          fwdDir.y = 0;
+
+          // Safety normalize: if length is too small (looking straight up/down), keep 0
+          if (sideDir.lengthSq() > 0.001) sideDir.normalize(); else sideDir.set(0, 0, 0);
+          if (fwdDir.lengthSq() > 0.001) fwdDir.normalize(); else fwdDir.set(0, 0, 0);
+
+          const moveX = (sideDir.x * -velocity.x + fwdDir.x * -velocity.z) * delta;
+          const moveZ = (sideDir.z * -velocity.x + fwdDir.z * -velocity.z) * delta;
+
+          // NaN Guard: Only apply if valid numbers
+          if (!Number.isNaN(moveX)) camObj.position.x += moveX;
+          if (!Number.isNaN(moveZ)) camObj.position.z += moveZ;
+          if (!Number.isNaN(velocity.y)) camObj.position.y += velocity.y * delta;
+
+        } else {
+          // --- NORMAL / SWIM PHYSICS ---
+
+          // Drag/Friction
+          const f = isSwimming ? FRICTION * 2 : FRICTION;
+          velocity.x -= velocity.x * f * delta;
+          velocity.z -= velocity.z * f * delta;
+
+          // Gravity
+          if (isSwimming) {
+            // Buoyancy: Gravity is much lower, or even upwards if deep?
+            // Simple: Low gravity that allows sinking slowly
+            velocity.y -= (GRAVITY * 0.1) * delta;
+            // Water Drag on Y
+            velocity.y -= velocity.y * 2.0 * delta;
+
+            // Swim Up with Space
+            if (moveUp) velocity.y += JUMP_FORCE * 2 * delta;
+          } else {
+            velocity.y -= GRAVITY * delta;
+          }
+
           direction.z = Number(moveForward) - Number(moveBackward);
           direction.x = Number(moveRight) - Number(moveLeft);
           direction.normalize();
 
-          if (moveForward || moveBackward)
-            velocity.z -= direction.z * MOVE_SPEED * delta;
-          if (moveLeft || moveRight)
-            velocity.x -= direction.x * MOVE_SPEED * delta;
+          const speed = isSwimming ? MOVE_SPEED * 0.5 : MOVE_SPEED;
+          if (moveForward || moveBackward) velocity.z -= direction.z * speed * delta;
+          if (moveLeft || moveRight) velocity.x -= direction.x * speed * delta;
 
-          // 3. Apply Movement Axis by Axis (Collision Resolution)
-          const camObj = controls.getObject();
-          const originalPos = camObj.position.clone();
+          // Collision Resolution
+          const sideDir = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion).normalize();
+          const fwdDir = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion).normalize();
+          sideDir.y = 0; sideDir.normalize();
+          fwdDir.y = 0; fwdDir.normalize();
 
-          // Helper to get player bounding box at a specific position
-          const getPlayerBox = (pos) => {
-            const box = new THREE.Box3();
-            box.min.set(
-              pos.x - PLAYER_RADIUS,
-              pos.y - PLAYER_HEIGHT,
-              pos.z - PLAYER_RADIUS
-            );
-            box.max.set(
-              pos.x + PLAYER_RADIUS,
-              pos.y + 1,
-              pos.z + PLAYER_RADIUS
-            ); // +1 for head clearance
-            return box;
-          };
+          const moveX = (sideDir.x * -velocity.x + fwdDir.x * -velocity.z) * delta;
+          const moveZ = (sideDir.z * -velocity.x + fwdDir.z * -velocity.z) * delta;
 
-          // --- X Axis Movement ---
-          // We have to calculate world movement vector manually because controls.moveRight handles local space
-          const sideDir = new THREE.Vector3(1, 0, 0)
-            .applyQuaternion(camera.quaternion)
-            .normalize();
-          const fwdDir = new THREE.Vector3(0, 0, -1)
-            .applyQuaternion(camera.quaternion)
-            .normalize();
-          // Flatten to XZ plane
-          sideDir.y = 0;
-          sideDir.normalize();
-          fwdDir.y = 0;
-          fwdDir.normalize();
-
-          const moveX =
-            (sideDir.x * -velocity.x + fwdDir.x * -velocity.z) * delta;
-          const moveZ =
-            (sideDir.z * -velocity.x + fwdDir.z * -velocity.z) * delta;
-
-          // Try moving X
           camObj.position.x += moveX;
-          if (checkCollision(getPlayerBox(camObj.position))) {
-            camObj.position.x -= moveX; // Undo if hit wall
-            velocity.x = 0;
-          }
+          if (checkCollision(getPlayerBox(camObj.position))) { camObj.position.x -= moveX; velocity.x = 0; }
 
-          // Try moving Z
           camObj.position.z += moveZ;
-          if (checkCollision(getPlayerBox(camObj.position))) {
-            camObj.position.z -= moveZ; // Undo if hit wall
-            velocity.z = 0;
-          }
+          if (checkCollision(getPlayerBox(camObj.position))) { camObj.position.z -= moveZ; velocity.z = 0; }
 
-          // Try moving Y
           camObj.position.y += velocity.y * delta;
           if (checkCollision(getPlayerBox(camObj.position))) {
-            // We hit something vertical (floor or ceiling)
-
-            if (velocity.y < 0) {
-              // Falling down -> Hit floor
-              canJump = true;
-
-              // Snap to top of block
-              // We know blocks are at intervals of BLOCK_SIZE
-              // This prevents jittering
-              const blockTop =
-                Math.floor(camObj.position.y / BLOCK_SIZE) * BLOCK_SIZE +
-                BLOCK_SIZE +
-                PLAYER_HEIGHT;
-              // Simple resolution: Just undo move for now to be safe, or snap
-              camObj.position.y -= velocity.y * delta;
-
-              // Precise Snap (Optional, but smoother):
-              // camObj.position.y = Math.ceil((camObj.position.y - PLAYER_HEIGHT) / 5) * 5 + PLAYER_HEIGHT + 0.001;
-            } else {
-              // Jumping up -> Hit head
-              camObj.position.y -= velocity.y * delta;
-            }
+            if (velocity.y < 0) { canJump = true; camObj.position.y -= velocity.y * delta; }
+            else { camObj.position.y -= velocity.y * delta; }
             velocity.y = 0;
-          }
-
-          // Fallback: World Bottom (Void kill plane)
-          if (camObj.position.y < -50) {
-            velocity.y = 0;
-            camObj.position.set(0, 40, 0);
           }
         }
 
-        // Selection Ghost
-        raycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
-        const intersects = raycaster.intersectObjects(objects, false);
+        if (camObj.position.y < -50) { velocity.y = 0; camObj.position.set(0, 50, 0); }
+      }
 
-        if (intersects.length > 0) {
+      // Raycast
+      if (controls.isLocked) {
+        const dir = new THREE.Vector3();
+        camera.getWorldDirection(dir);
+        const hit = getVoxelIntersection(camera.position, dir, 80);
+        if (hit) {
           rollOverMesh.visible = true;
-          rollOverMesh.position.copy(intersects[0].object.position);
+          rollOverMesh.position.copy(hit.position);
           rollOverMesh.scale.set(1.01, 1.01, 1.01);
         } else {
           rollOverMesh.visible = false;
         }
-
-        renderer.render(scene, camera);
       }
-    </script>
-  </body>
+      renderer.render(scene, camera);
+    }
+  </script>
+</body>
+
 </html>
